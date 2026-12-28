@@ -1,0 +1,36 @@
+=== TASK 5: Measurement & Recommendation ===
+
+Branch-oriented Test Matrix (Design A)
+Case                          Dist   Stud   Peak     Result
+invalid negative              -5.0      1      0      -1.00
+zero distance                  0.0      1      0       0.00
+short student off-peak         3.0      1      0      16.80
+short normal peak              3.0      0      1      28.80
+medium student peak           10.0      1      1      67.20
+long normal off-peak          20.0      0      0     160.00
+out-of-range                 250.0      1      1      -1.00
+
+--- Measurements Design A ---
+Condition evaluations : 12
+Loop / call iterations: 7
+validate() calls      : 7
+
+--- Measurements Design B ---
+Condition evaluations : 12
+Loop / call iterations: 7
+validate() calls      : 7
+
+=== Recommendation ===
+Both designs produce identical results and similar measurement counts
+on this small workload. Design B (flatter, early validation) is preferred
+because:
+  - Validation is performed once at the entry point.
+  - Order of student/peak can be adjusted if profiling shows one is cheaper.
+  - Easier to extend with additional independent modifiers.
+  - Clearer for audit-logging side effects (place logging after the guard).
+
+Condition ordering note:
+When one condition is inexpensive or has a side-effect (audit log),
+place the cheap / side-effect-free test first so short-circuit or early
+exit avoids unnecessary work. For pure Boolean decisions without side
+effects the order mainly affects readability.
