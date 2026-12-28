@@ -1,0 +1,73 @@
+
+========== PART A: Intended Named-Step Calculation ==========
+Distance          : 12.50 km
+Vehicle category  : 2
+Peak hour?        : 1
+Student?          : 1
+Base rate         : 8.00
+Distance charge   : 100.00
+Peak surcharge    : 20.00
+Subtotal          : 120.00
+Final fare        : 84.00
+
+Operators used:
+  Arithmetic : * +
+  Relational : ==
+  Logical    : (none in this path; could use && for combined conditions)
+  Conditional: ? :
+  Assignment : =
+
+========== PART B: Precedence & Associativity Analysis ==========
+
+Expression 1: a + b * c / d
+  Values: a=10, b=4, c=2, d=3
+  Prediction: * and / have higher precedence than +
+              b*c = 8, then 8/d = 8/3 = 2 (integer), then 10+2 = 12
+  Actual result: 12
+  Match: YES
+
+Expression 2: a > b && c < d || a == 10
+  Prediction: (a>b && c<d) || (a==10)
+              (10>4 && 2<3) || true  => (true && true) || true => true
+  Actual result: 1 (1=true)
+
+Expression 3: a = b = c = 5
+  Prediction: right-associative => a = (b = (c = 5))
+  After: a=5, b=5, c=5
+
+Expression 4: ~a & b | c   (a=10, b=4, c=2)
+  Prediction: ~ has highest precedence, then & higher than |
+              ~10 = -11 (two's complement), -11 & 4 = 4, 4 | 2 = 6
+  Actual result: 6
+
+========== PART C: Integer Division & Type Conversion ==========
+Wrong (integer-heavy): dist*rate/100*20 = 20  (lost precision)
+Corrected (promote early): dist * rate * 0.20 = 24.00
+
+Further demo:
+  (5/2)*3.0 = 6.0   (integer division first)
+  5/2.0*3   = 7.5   (floating division)
+
+========== PART D: Undefined / Unsequenced Behaviour ==========
+Example of unsequenced modification: i = i++ + ++i;
+This has undefined behaviour in C because i is modified more than once
+between sequence points without intervening sequence point.
+MUST be rewritten using temporary variables or sequenced statements.
+
+Safe sequential version starting from 5 ends with i = 11
+(Exact original intent is undefined; never write such expressions.)
+
+========== PART E: Compact Expression vs Intermediate Variables ==========
+Compact form:
+  final = (is_student) ? ((is_peak ? dist*rate*1.2 : dist*rate)*0.7) : (is_peak ? dist*rate*1.2 : dist*rate);
+  Operation count: roughly 5-7 arithmetic + 2-3 conditionals
+  Temporary storage: compiler may use registers
+  Maintainability: LOW – hard to debug, change rates, or add logging
+
+Named intermediate form (recommended):
+  base = dist * rate;
+  with_peak = is_peak ? base * 1.2 : base;
+  final = is_student ? with_peak * 0.7 : with_peak;
+  Operation count: similar, but clearer
+  Temporary storage: 2-3 named doubles (readable)
+  Maintainability: HIGH – easy to insert validation, logging, unit tests
