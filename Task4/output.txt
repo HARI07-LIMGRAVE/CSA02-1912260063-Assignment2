@@ -1,0 +1,32 @@
+=== TASK 4: Loops & Control Flow ===
+Processing daily trip batch. Sentinel = -1
+
+Enter distance (km) or -1 to end batch:   Accepted trip 12.50 km (running total 12.50)
+Enter distance (km) or -1 to end batch:   [distance out of range – skipped]
+Enter distance (km) or -1 to end batch:   Accepted trip 8.00 km (running total 20.50)
+Enter distance (km) or -1 to end batch:   [malformed input ignored]
+Enter distance (km) or -1 to end batch:   Accepted trip 15.00 km (running total 35.50)
+Enter distance (km) or -1 to end batch: Sentinel received – ending batch.
+
+=== Batch Summary ===
+Loop iterations (including sentinel): 6
+Valid records accepted            : 3
+Records skipped                   : 2
+Total distance                    : 35.50 km
+
+=== Trace example (representative sequence) ===
+Input sequence: 12.5, -3, 8.0, abc, 15.0, -1
+Expected: accept 12.5, skip -3, accept 8.0, skip abc, accept 15.0, break on -1
+Iterations = 6, valid = 3, skipped = 2
+
+=== Sentinel vs Known Count ===
+Sentinel: handles empty input naturally (immediate -1).
+          Malformed data can be skipped with continue.
+Known count: requires prior knowledge of N; empty batch needs special case.
+             Better when data comes from a fixed-size file or array.
+
+=== goto vs Structured Loops ===
+A goto-based version can implement the same control flow but creates
+spaghetti that is harder to prove correct, harder to test, and
+easy to introduce dangling labels. Structured loops + break/continue
+keep the flow locally visible and are the recommended practice.
