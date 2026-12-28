@@ -1,0 +1,36 @@
+=== TASK 2: Robust Decision Logic ===
+
+Boundary / Invalid Test Table
+Label                         Dist  Student     Peak  else-if            switch            
+-------------------------------------------------------------------------------------
+negative distance            -1.00        1        0  INVALID            INVALID           
+zero distance                 0.00        1        0  SHORT_STUDENT      SHORT_STUDENT     
+just below short/medium       4.99        1        0  SHORT_STUDENT      SHORT_STUDENT     
+exactly short/medium boundary     5.00        1        0  MEDIUM_STUDENT     MEDIUM_STUDENT    
+just above short/medium       5.01        1        0  MEDIUM_STUDENT     MEDIUM_STUDENT    
+exactly medium/long boundary    15.00        0        1  MEDIUM_NORMAL      MEDIUM_NORMAL     
+just above medium/long       15.01        0        1  LONG_NORMAL        LONG_NORMAL       
+max valid                   100.00        1        0  LONG_STUDENT       LONG_STUDENT      
+out of range                100.01        1        0  INVALID            INVALID           
+medium student peak           8.00        1        1  MEDIUM_STUDENT     MEDIUM_STUDENT    
+long normal off-peak         20.00        0        0  LONG_NORMAL        LONG_NORMAL       
+
+=== Missing break demonstration ===
+Switch with missing break (band=0):
+  Short Medium Long (fall-through occurred)
+Switch with missing break (band=1):
+  Medium Long (fall-through occurred)
+
+=== Design Choice Defence ===
+For combined concession + distance + time rules an else-if ladder
+(or a decision table) is preferred over pure switch because:
+  1. Distance is continuous – ranges cannot be expressed directly in switch.
+  2. Overlapping conditions are easier to order and guard against.
+  3. Clarity for future tariff changes is higher.
+Switch is useful only after mapping ranges to discrete band codes.
+
+=== Alternative: Nested if vs Lookup Table ===
+Nested if / else-if: O(1) time, zero extra memory, easy to read for few bands.
+Lookup table (2-D array indexed by band & student): O(1) time, small memory,
+  excellent when tariffs change frequently – edit numbers, not control flow.
+For the current small rule set, else-if is clearer and sufficient.
