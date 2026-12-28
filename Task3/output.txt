@@ -1,0 +1,38 @@
+=== TASK 3: Short-Circuit Evaluation ===
+
+Test 1: false && side_effect(99)
+  Calls made: 0 (expected 0 – short-circuited)
+
+Test 2: true || side_effect(88)
+  Calls made: 0 (expected 0 – short-circuited)
+
+Test 3: true && side_effect(77)
+    [side_effect called with 77, total calls now 1]
+  Calls made: 1 (expected 1 – evaluated)
+
+=== Comparing && with &  and  || with | ===
+Logical && (short-circuits):
+  Calls: 0
+Bitwise & (always evaluates both):
+    [side_effect called with 1, total calls now 1]
+  Calls: 1  <-- side effect always runs
+
+=== Bitwise Flag Operations ===
+Initial: Register = 0x00  []
+After set OVERSPEED + DOOR_OPEN: Register = 0x05  [OVERSPEED DOOR_OPEN ]
+After toggle LOW_FUEL: Register = 0x07  [OVERSPEED LOW_FUEL DOOR_OPEN ]
+After clear DOOR_OPEN: Register = 0x03  [OVERSPEED LOW_FUEL ]
+After more ops: Register = 0x1A  [LOW_FUEL ENGINE_HOT GPS_LOST ]
+
+Predicted final register after sequence: 0x1A (bits 1,3,4)
+Observed: 0x1A
+
+Operator precedence note:
+  Bitwise & | ^ have lower precedence than relational/equality.
+  Always parenthesise flag tests: if ((reg & FLAG) != 0)
+  Prefer unsigned types for flag registers to avoid sign-extension surprises.
+
+=== Alternative: Bit flags vs Boolean array ===
+Bit flags: 1 word for many flags, fast set/clear/test, dense memory.
+Boolean array: clearer names, but more memory and slower (or same with optimisations).
+For embedded / access-controller style code, bit flags are conventional and efficient.
